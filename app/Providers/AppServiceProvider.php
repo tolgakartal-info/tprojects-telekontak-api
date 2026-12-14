@@ -3,27 +3,40 @@
 namespace App\Providers;
 
 use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\Generator\OpenApi;
-use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        //
+    }
+
     public function boot(): void
     {
-        Scramble::configure()
-            ->routes(function (Route $route): bool {
-                $version = request('v') === 'v2' ? 'v2' : 'v1';
-                $prefix = $version === 'v2' ? 'api/v2' : 'api/v1';
+        Gate::define('viewScramble', fn ($user = null): bool => true);
 
-                return Str::startsWith($route->uri(), $prefix);
-            })
-            ->withDocumentTransformers(function (OpenApi $openApi): void {
-                $openApi->secure(
-                    SecurityScheme::http('bearer', 'JWT')
-                );
+        $version = session('scramble_version', 'v1');
+        if (! in_array($version, ['v1', 'v2'], true)) {
+            $version = 'v1';
+        }
+
+        Scramble::configure()
+            ->routes(function (Route $route) use ($version): bool {
+                $uri = ltrim($route->uri(), '/');
+
+                if (! Str::startsWith($uri, 'api/')) {
+                    return false;
+                }
+
+                if ($version === 'v2') {
+                    return Str::startsWith($uri, 'api/v2/') || Str::startsWith($uri, 'api/v1/');
+                }
+
+                return Str::startsWith($uri, 'api/v1/');
             });
     }
 }
