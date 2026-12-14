@@ -9,6 +9,7 @@ use App\Services\Api\V1\MessageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
 
 class MessageController extends Controller
 {
@@ -30,7 +31,12 @@ class MessageController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'receiver_id' => ['required', 'integer', 'exists:users,id', 'different:sender_id'],
+            'receiver_id' => [
+                'required',
+                'integer',
+                'exists:users,id',
+                Rule::notIn([(int) $request->user()->id]),
+            ],
             'body' => ['required', 'string', 'max:5000'],
         ]);
 
