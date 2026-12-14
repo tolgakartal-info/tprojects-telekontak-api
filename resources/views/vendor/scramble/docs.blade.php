@@ -52,44 +52,10 @@
     </script>
 
     <style>
-        html, body {
-            margin: 0;
-            height: 100%;
-        }
-        body {
-            background-color: var(--color-canvas);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        .scramble-topbar {
-            flex: 0 0 auto;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 16px;
-            background: #111827;
-            color: #fff;
-            font-family: sans-serif;
-            border-bottom: 1px solid #374151;
-            z-index: 9999;
-        }
-        .scramble-topbar select {
-            padding: 4px 10px;
-            border-radius: 6px;
-            background: #1f2937;
-            color: #fff;
-            border: 1px solid #4b5563;
-            cursor: pointer;
-        }
-        #docs {
-            flex: 1 1 auto;
-            min-height: 0;
-            width: 100%;
-            display: block;
-        }
+        html, body { margin:0; height:100%; }
+        body { background-color: var(--color-canvas); }
         /* issues about the dark theme of stoplight/mosaic-code-viewer using web component:
-- https://github.com/stoplightio/elements/issues/2188#issuecomment-1485461965
+         * https://github.com/stoplightio/elements/issues/2188#issuecomment-1485461965
          */
         [data-theme="dark"] .token.property {
             color: rgb(128, 203, 196) !important;
@@ -111,31 +77,29 @@
         }
     </style>
 </head>
-<body>
-<div class="scramble-topbar">
-    <strong>TelekontakAPI</strong>
-    <label for="scramble-ver-select">Sürüm:</label>
-    <select id="scramble-ver-select">
-        <option value="v1">Versiyon 1 (v1)</option>
-        <option value="v2">Versiyon 2 (v2)</option>
-    </select>
+<body style="height: 100vh; overflow-y: hidden">
+<!-- Üst Versiyon Seçici Bar -->
+<div style="background-color: #1e293b; color: #f8fafc; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; font-family: system-ui, -apple-system, sans-serif; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 1000;">
+    <div style="font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+        <span>{{ config('app.name', 'Laravel') }} API Dokümantasyonu</span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <label for="api-version-select" style="font-size: 13px; color: #94a3b8;">Versiyon:</label>
+        <select 
+            id="api-version-select" 
+            onchange="window.location.href = this.value"
+            style="background-color: #0f172a; color: #ffffff; border: 1px solid #475569; border-radius: 6px; padding: 5px 12px; font-size: 13px; cursor: pointer; outline: none;"
+        >
+            <option value="{{ url('/docs/v1') }}" {{ request()->is('docs/v1*') ? 'selected' : '' }}>
+                v1.0.0 (Stabil)
+            </option>
+            <option value="{{ url('/docs/v2') }}" {{ request()->is('docs/v2*') ? 'selected' : '' }}>
+                v2.0.0 (Güncel)
+            </option>
+        </select>
+    </div>
 </div>
-
-<script>
-(function () {
-    const sel = document.getElementById('scramble-ver-select');
-    const params = new URLSearchParams(window.location.search);
-    const current = params.get('v') === 'v2' ? 'v2' : 'v1';
-    sel.value = current;
-
-    sel.addEventListener('change', function () {
-        const url = new URL(window.location.href);
-        url.searchParams.set('v', this.value);
-        window.location.href = url.toString();
-    });
-})();
-</script>
-
 <elements-api
     id="docs"
     @foreach($config->renderer()->all(except: ['theme']) as $key => $value)
@@ -168,5 +132,19 @@
         updateTheme(mediaQuery);
     </script>
 @endif
+ <!-- Scramble'ın Orijinal Elements Etiketi -->
+    <elements-api
+        id="docs"
+        tryItCredentialsPolicy="{{ $config->get('ui.try_it_credentials_policy', 'include') }}"
+        router="hash"
+        @if($config->get('ui.hide_try_it')) hideTryIt="true" @endif
+        @if($config->get('ui.hide_schemas')) hideSchemas="true" @endif
+        @if($config->get('ui.logo')) logo="{{ $config->get('ui.logo') }}" @endif
+        @if($config->get('ui.layout')) layout="{{ $config->get('ui.layout') }}" @endif
+    />
+    <script>
+        const docs = document.getElementById('docs');
+        docs.apiDescriptionDocument = @json($spec);
+    </script>
 </body>
 </html>
