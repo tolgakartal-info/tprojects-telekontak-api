@@ -14,9 +14,11 @@ return [
         'http://127.0.0.1:5050',
         'https://dartpad.dev',
     ],
+    
 
     'allowed_origins_patterns' => [
-        '#^https?://(localhost|127\.0\.0\.1|\d{1,3}(?:\.\d{1,3}){3}):5050$#',
+        '#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#',
+        '#^https?://\d{1,3}(?:\.\d{1,3}){3}:5050$#',
     ],
 
     'allowed_headers' => ['*'],
