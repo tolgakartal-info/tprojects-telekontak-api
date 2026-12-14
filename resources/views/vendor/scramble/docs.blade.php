@@ -52,10 +52,44 @@
     </script>
 
     <style>
-        html, body { margin:0; height:100%; }
-        body { background-color: var(--color-canvas); }
+        html, body {
+            margin: 0;
+            height: 100%;
+        }
+        body {
+            background-color: var(--color-canvas);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .scramble-topbar {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            background: #111827;
+            color: #fff;
+            font-family: sans-serif;
+            border-bottom: 1px solid #374151;
+            z-index: 9999;
+        }
+        .scramble-topbar select {
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: #1f2937;
+            color: #fff;
+            border: 1px solid #4b5563;
+            cursor: pointer;
+        }
+        #docs {
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            display: block;
+        }
         /* issues about the dark theme of stoplight/mosaic-code-viewer using web component:
-         * https://github.com/stoplightio/elements/issues/2188#issuecomment-1485461965
+- https://github.com/stoplightio/elements/issues/2188#issuecomment-1485461965
          */
         [data-theme="dark"] .token.property {
             color: rgb(128, 203, 196) !important;
@@ -77,11 +111,11 @@
         }
     </style>
 </head>
-<body style="height: 100vh; overflow-y: hidden">
-<div style="position: sticky; top: 0; z-index: 9999; display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: #111827; color: #fff; font-family: sans-serif; border-bottom: 1px solid #374151;">
+<body>
+<div class="scramble-topbar">
     <strong>TelekontakAPI</strong>
     <label for="scramble-ver-select">Sürüm:</label>
-    <select id="scramble-ver-select" style="padding: 4px 10px; border-radius: 6px; background: #1f2937; color: #fff; border: 1px solid #4b5563;">
+    <select id="scramble-ver-select">
         <option value="v1">Versiyon 1 (v1)</option>
         <option value="v2">Versiyon 2 (v2)</option>
     </select>
@@ -101,6 +135,7 @@
     });
 })();
 </script>
+
 <elements-api
     id="docs"
     @foreach($config->renderer()->all(except: ['theme']) as $key => $value)
@@ -108,6 +143,7 @@
         {{ $key }}="{{ $value === true ? 'true' : ($value === false ? 'false' : $value) }}"
     @endforeach
 />
+
 <script>
     (async () => {
         const docs = document.getElementById('docs');
