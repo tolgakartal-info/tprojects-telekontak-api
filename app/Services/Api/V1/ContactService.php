@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Api\V1\ContactService; // Mevcut namespace'in: App\Services\Api\V1
+namespace App\Services\Api\V1;
 
 use App\Models\Api\V1\Contact;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
