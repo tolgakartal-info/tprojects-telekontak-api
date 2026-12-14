@@ -17,11 +17,23 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::before(function ($user, string $ability) {
+            if ($ability === 'viewScramble') {
+                return true;
+            }
+
+            return null;
+        });
+
         Gate::define('viewScramble', fn ($user = null): bool => true);
 
-        $version = session('scramble_version', 'v1');
+        $version = request()->query('v', session('scramble_version', 'v1'));
         if (! in_array($version, ['v1', 'v2'], true)) {
             $version = 'v1';
+        }
+
+        if (request()->hasSession()) {
+            session(['scramble_version' => $version]);
         }
 
         Scramble::configure()
