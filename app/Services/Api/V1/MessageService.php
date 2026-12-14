@@ -28,15 +28,18 @@ class MessageService
             });
         }
 
-        return $query->latest('id')->paginate($perPage);
+        return $query->orderBy('id', 'asc')->paginate($perPage);
     }
 
     public function sendMessage(int $senderId, array $data): Message
     {
+        $receiverId = (int) $data['receiver_id'];
+        abort_if($senderId === $receiverId, 422, 'Kendinize mesaj gönderemezsiniz.');
+
         return Message::create([
             'sender_id' => $senderId,
-            'receiver_id' => (int) $data['receiver_id'],
-            'body' => $data['body'],
+            'receiver_id' => $receiverId,
+            'body' => trim((string) $data['body']),
         ]);
     }
 
