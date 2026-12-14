@@ -22,18 +22,17 @@ class ContactController extends Controller
 
     public function index(IndexContactRequest $request): ContactCollection
     {
+        $userId = (int) $request->user()->id;
         $perPage = max(1, min(100, (int) $request->integer('per_page', 15)));
-        $items = $this->contactService->paginateForUser($request->user()->id, $perPage);
+        $items = $this->contactService->paginateForUser($userId, $perPage);
 
         return new ContactCollection($items);
     }
 
     public function store(StoreContactRequest $request): JsonResponse
     {
-        $contact = $this->contactService->createForUser(
-            $request->user()->id,
-            $request->validated()
-        );
+        $userId = (int) $request->user()->id;
+        $contact = $this->contactService->createForUser($userId, $request->validated());
 
         return (new ContactResource($contact))
             ->response()
@@ -42,15 +41,17 @@ class ContactController extends Controller
 
     public function show(ShowContactRequest $request, Contact $contact): ContactResource
     {
-        $item = $this->contactService->findForUser($request->user()->id, $contact);
+        $userId = (int) $request->user()->id;
+        $item = $this->contactService->findForUser($userId, $contact);
 
         return new ContactResource($item);
     }
 
     public function update(UpdateContactRequest $request, Contact $contact): ContactResource
     {
+        $userId = (int) $request->user()->id;
         $updated = $this->contactService->updateForUser(
-            $request->user()->id,
+            $userId,
             $contact,
             $request->validated()
         );
@@ -60,7 +61,8 @@ class ContactController extends Controller
 
     public function destroy(DestroyContactRequest $request, Contact $contact): JsonResponse
     {
-        $this->contactService->deleteForUser($request->user()->id, $contact);
+        $userId = (int) $request->user()->id;
+        $this->contactService->deleteForUser($userId, $contact);
 
         return response()->json([
             'message' => 'Deleted successfully.',
