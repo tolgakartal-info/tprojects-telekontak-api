@@ -2,10 +2,9 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/health', fn () => response()->json([
-    'version' => 'health',
-    'status' => 'ok',
-]));
+Route::post('/auth/login', [AuthController::class, 'login']);
 
-
-//Route::apiResource('/', ContactController::class); 
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+});
