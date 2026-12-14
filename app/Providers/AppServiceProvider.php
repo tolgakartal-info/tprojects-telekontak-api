@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
         if (request()->hasSession()) {
             session(['scramble_version' => $version]);
         }
-
+/*
         Scramble::configure()
             ->routes(function (Route $route) use ($version): bool {
                 $uri = ltrim($route->uri(), '/');
@@ -49,6 +49,6 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 return Str::startsWith($uri, 'api/v1/');
-            });
+            });*/
     }
 }

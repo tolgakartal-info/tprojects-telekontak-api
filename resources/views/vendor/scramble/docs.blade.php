@@ -143,7 +143,6 @@
         {{ $key }}="{{ $value === true ? 'true' : ($value === false ? 'false' : $value) }}"
     @endforeach
 />
-
 <script>
     (async () => {
         const docs = document.getElementById('docs');
